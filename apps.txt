@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+
+// Main function to run the app
+void main() {
+  runApp(const MyApp());
+}
+
+// A simple data class to hold contact information
+class Contact {
+  String name;
+  String number;
+
+  Contact({required this.name, required this.number});
+}
+
+// The root widget of the application
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Contact List App',
+      theme: ThemeData(
+        primarySwatch: Colors.blueGrey,
+        useMaterial3: true,
+      ),
+      debugShowCheckedModeBanner: false,
+      home: const ContactListPage(),
+    );
+  }
+}
+
+// The main screen of the app, which is a StatefulWidget
+class ContactListPage extends StatefulWidget {
+  const ContactListPage({super.key});
+
+  @override
+  State<ContactListPage> createState() => _ContactListPageState();
+}
+
+class _ContactListPageState extends State<ContactListPage> {
+  // List to store the contacts
+  final List<Contact> _contacts = [];
+
+  // Controllers for the text input fields
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _numberController = TextEditingController();
+
+  // Function to add a new contact to the list
+  void _addContact() {
+    final String name = _nameController.text;
+    final String number = _numberController.text;
+
+    // Check if both fields are non-empty
+    if (name.isNotEmpty && number.isNotEmpty) {
+      setState(() {
+        _contacts.add(Contact(name: name, number: number));
+      });
+
+      // Clear the text fields after adding the contact
+      _nameController.clear();
+      _numberController.clear();
+      
+      // Hide the keyboard
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  // Function to show a confirmation dialog before deleting a contact
+  void _showDeleteConfirmationDialog(int index) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirmation'),
+          content: const Text('Are you sure for Delete?'),
+          actions: <Widget>[
+            // Cancel button
+            TextButton(
+              child: const Icon(Icons.cancel_outlined, color: Colors.grey),
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+            ),
+            // Delete button
+            TextButton(
+              child: const Icon(Icons.delete_outline, color: Colors.red),
+              onPressed: () {
+                setState(() {
+                  _contacts.removeAt(index); // Remove the contact from the list
+                });
+                Navigator.of(context).pop(); // Close the dialog
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
+  // Dispose controllers when the widget is removed from the widget tree
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _numberController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Contact List'),
+        centerTitle: true,
+        backgroundColor: Colors.blueGrey[700],
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: <Widget>[
+            // Input field for Name
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12.0), // Spacer
+
+            // Input field for Number
+            TextField(
+              controller: _numberController,
+              decoration: const InputDecoration(
+                labelText: 'Number',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: 16.0), // Spacer
+
+            // Add button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _addContact,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueGrey,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12.0)
+                ),
+                child: const Text('Add'),
+              ),
+            ),
+            const SizedBox(height: 20.0), // Spacer
+
+            // Divider to separate input form from the list
+            const Divider(),
+
+            // The list of contacts
+            Expanded(
+              child: ListView.builder(
+                itemCount: _contacts.length,
+                itemBuilder: (context, index) {
+                  final contact = _contacts[index];
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 5.0),
+                    child: GestureDetector(
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog(index);
+                      },
+                      child: ListTile(
+                        title: Text(contact.name),
+                        subtitle: Text(contact.number),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.call, color: Colors.green),
+                          onPressed: () {
+                            // You can add call functionality here if you want
+                            print('Calling ${contact.number}');
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+} 
